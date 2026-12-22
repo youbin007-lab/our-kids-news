@@ -1092,7 +1092,7 @@ canvas.hanja-pad {
         </div>
       </div>
       <div class="share-actions">
-        <a class="btn-share btn-share-primary" id="shareSendBtn" href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">✉️ 메일로 바로 보내기</a>
+        <button class="btn-share btn-share-primary" id="shareSendBtn" type="button">📤 엄마·아빠에게 바로 보내기</button>
         <button class="btn-share btn-share-secondary" id="shareCopyBtn" type="button">📋 내용 복사</button>
       </div>
       <div class="share-status" id="shareStatus"></div>
@@ -1434,14 +1434,10 @@ function renderKidPills() {
 renderKidPills();
 
 const shareSendBtn = document.getElementById("shareSendBtn");
-const TARGET_EMAIL = ["eW91Ymlu", "MDA3QGdt", "YWlsLmNvbQ=="].map(s => atob(s)).join("");
+const SEND_ENDPOINT = "https://script.google.com/macros/s/AKfycbzWvVxLI_t2Ax0bT-GcwZMtj19Z4FlEhnGnKI8q-og5j8xBjrnd1I98fvEX1egBupw/exec";
 
-function updateMailtoHref() {
-  const subject = "[우리 아이 신문 제4호] " + (selectedKid ? selectedKid + " " : "") + "오늘의 퀴즈·한마디";
-  const body = buildReportText();
-  shareSendBtn.href = "mailto:" + TARGET_EMAIL
-    + "?subject=" + encodeURIComponent(subject)
-    + "&body=" + encodeURIComponent(body);
+function buildShareSubject() {
+  return "[우리 아이 신문 제4호] " + (selectedKid ? selectedKid + " " : "") + "오늘의 퀴즈·한마디";
 }
 
 kidPills.forEach(p => {
@@ -1449,7 +1445,6 @@ kidPills.forEach(p => {
     selectedKid = selectedKid === p.dataset.kid ? "" : p.dataset.kid;
     localStorage.setItem(kidKey, selectedKid);
     renderKidPills();
-    updateMailtoHref();
   };
 });
 
@@ -1508,16 +1503,36 @@ document.getElementById("shareCopyBtn").onclick = () => {
   showAndCopyReport(buildReportText(), "복사 완료! 메일이나 메모에 붙여넣기 해 주세요 😊");
 };
 
-shareSendBtn.addEventListener("click", () => {
-  updateMailtoHref();
+let shareSending = false;
+shareSendBtn.addEventListener("click", async () => {
+  if (shareSending) return;
   const statusEl = document.getElementById("shareStatus");
   const prev = document.getElementById("sharePreview");
-  prev.value = buildReportText();
+  const sendLabel = "📤 엄마·아빠에게 바로 보내기";
+  const subject = buildShareSubject();
+  const body = buildReportText();
+  shareSending = true;
+  shareSendBtn.disabled = true;
+  shareSendBtn.textContent = "보내는 중…";
+  prev.value = body;
   prev.classList.add("show");
-  statusEl.textContent = "메일 앱이 열리면 오른쪽 위 [보내기]만 눌러 주세요! (" + TARGET_EMAIL + ")";
+  statusEl.textContent = "보내는 중…";
+  try {
+    await fetch(SEND_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ subject: subject, body: body })
+    });
+    statusEl.textContent = "보냈어요! 엄마·아빠 메일로 날아갔어요 👏";
+  } catch (err) {
+    statusEl.textContent = "전송에 실패했어요. 아래 [내용 복사] 버튼을 눌러 주세요!";
+  } finally {
+    shareSending = false;
+    shareSendBtn.disabled = false;
+    shareSendBtn.textContent = sendLabel;
+  }
 });
-
-updateMailtoHref();
 </script>
 </body>
 </html>
