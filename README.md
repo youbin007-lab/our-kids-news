@@ -2,11 +2,15 @@
 
 매일 아침 아이들과 함께 읽는 어린이 신문의 웹 버전입니다.
 
-- 웹 주소: https://youbin007-lab.github.io/our-kids-news/
-- 본문 파일: `index.html` (단독 실행용 HTML 한 파일)
+- 오늘의 신문(최신 호): https://youbin007-lab.github.io/our-kids-news/
+- 지난 호 모아 보기: https://youbin007-lab.github.io/our-kids-news/archive.html
+- 본문 파일: `index.html` (오늘의 신문, 단독 실행용 HTML 한 파일)
+- 지난 호 본문: `archive/vol{N}.html` (매일 새 호가 여기에 차곡차곡 쌓입니다)
 
 ## 보는 법
 
 - 브라우저에서 위 웹 주소를 엽니다.
 - iPad Safari에서는 **공유 → 홈 화면에 추가**를 누르면 앱처럼 전체 화면으로 열 수 있습니다.
+- 최신 호 상단의 **📚 지난 호 보기** 버튼이나 지난 호 페이지 위쪽의 **← 지난 호 목록** 버튼으로 언제든 오갈 수 있습니다.
 - 기사·영어뉴스·한자 탭, 기사 듣기(오디오), 퀴즈, 한자 획순 연습이 들어 있습니다.
+- 지난 호는 모두 이미지·소리가 한 파일에 담긴 단독 HTML이라 인터넷이 느려도 바로 열립니다.

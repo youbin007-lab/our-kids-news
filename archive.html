@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리 아이 신문">
+<meta name="theme-color" content="#F4F3EE">
+<meta name="description" content="우리 아이 신문 지난 호 모아 보기">
+<title>우리 아이 신문 · 지난 호 모아 보기</title>
+<style>
+:root {
+  --bg: #F4F3EE;
+  --paper: #FFFFFF;
+  --ink: #1B1D21;
+  --ink-muted: #5A5E66;
+  --line: #D8D5CC;
+  --accent: #1E3A5F;
+  --accent-soft: #EBF2FA;
+  --accent-line: #B8D4F0;
+  --warm-bg: #FFF9EB;
+  --warm-line: #F0D99B;
+  --warm-ink: #9A3412;
+  --mint-bg: #EEF8F4;
+  --mint-line: #B8E2D2;
+  --mint-ink: #166534;
+  --hanja-accent: #B45309;
+  --hanja-soft: #FEF3C7;
+  --shadow: 0 4px 18px rgba(20, 24, 32, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121316;
+    --paper: #1B1D22;
+    --ink: #F2F3F5;
+    --ink-muted: #A2A8B4;
+    --line: #2E323B;
+    --accent: #8AB8F2;
+    --accent-soft: rgba(78, 137, 216, 0.16);
+    --accent-line: rgba(78, 137, 216, 0.4);
+    --warm-bg: rgba(240, 217, 155, 0.1);
+    --warm-line: rgba(240, 217, 155, 0.35);
+    --warm-ink: #F3C98A;
+    --mint-bg: rgba(110, 207, 173, 0.1);
+    --mint-line: rgba(110, 207, 173, 0.3);
+    --mint-ink: #8FE0C0;
+    --hanja-accent: #F59E0B;
+    --hanja-soft: rgba(245, 158, 11, 0.16);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 16px 12px calc(36px + env(safe-area-inset-bottom));
+}
+.hero {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 16px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.hero-top {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.brand {
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 14px; font-weight: 800; color: var(--ink-muted);
+}
+.today-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 42px; padding: 9px 15px; border-radius: 999px;
+  background: var(--accent); color: #FFFFFF; border: 1.5px solid var(--accent);
+  font-size: 13.5px; font-weight: 800; text-decoration: none; line-height: 1.2;
+}
+.today-btn:active { transform: scale(0.97); }
+.hero h1 {
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: clamp(23px, 5.4vw, 32px);
+  margin: 0 0 4px; letter-spacing: -0.5px; line-height: 1.25;
+}
+.hero-sub { margin: 0; font-size: 13.5px; color: var(--ink-muted); font-weight: 600; }
+.controls {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 12px 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+.filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.filter {
+  appearance: none; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink-muted);
+  border-radius: 999px; padding: 8px 13px; min-height: 40px;
+  font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all 0.15s ease;
+}
+.filter .n { font-size: 11.5px; font-weight: 800; opacity: 0.75; }
+.filter.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.filter.active .n { opacity: 0.95; }
+.search-wrap { position: relative; }
+#search {
+  width: 100%; min-height: 46px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--bg); color: var(--ink); padding: 10px 14px;
+  font-family: inherit; font-size: 15px; font-weight: 600; outline: none;
+}
+#search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+#search::placeholder { color: var(--ink-muted); opacity: 0.85; }
+.count { margin: 4px 4px 10px; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+.list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 700px) { .list { grid-template-columns: 1fr 1fr; gap: 14px; } }
+.card {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.card[hidden] { display: none; }
+.card-link {
+  display: block; height: 100%; padding: 14px 15px 13px;
+  color: inherit; text-decoration: none;
+}
+.card:active { transform: scale(0.985); }
+.card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.vol-badge {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 13px; font-weight: 800;
+  border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.vol-badge.c-society { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.vol-badge.c-nature { background: var(--mint-bg); border-color: var(--mint-line); color: var(--mint-ink); }
+.vol-badge.c-special { background: var(--warm-bg); border-color: var(--warm-line); color: var(--warm-ink); }
+.latest-badge {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; background: #FDE68A; color: #7C2D12; border: 1.5px solid #F0C14B;
+}
+@media (prefers-color-scheme: dark) {
+  .latest-badge { background: rgba(253, 230, 138, 0.18); color: #FDE68A; border-color: rgba(253, 230, 138, 0.4); }
+}
+.date { font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-left: auto; white-space: nowrap; }
+.card-title {
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 17px; line-height: 1.4; margin: 0 0 5px; letter-spacing: -0.2px;
+}
+.card-summary { margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); font-weight: 600; line-height: 1.55; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+.chip {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px;
+  font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink-muted);
+}
+.chip.cat { border-radius: 999px; }
+.chip.cat.c-society { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.chip.cat.c-nature { background: var(--mint-bg); border-color: var(--mint-line); color: var(--mint-ink); }
+.chip.cat.c-special { background: var(--warm-bg); border-color: var(--warm-line); color: var(--warm-ink); }
+.chip.curio { background: var(--warm-bg); border-color: var(--warm-line); color: var(--warm-ink); }
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-top: 1px dashed var(--line); padding-top: 9px;
+}
+.hanja { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hj { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.hj b {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px;
+  background: var(--hanja-soft); color: var(--hanja-accent);
+  font-size: 16px; font-weight: 800; border: 1px solid var(--warm-line);
+}
+.read-more { font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.empty {
+  text-align: center; padding: 26px 14px; font-size: 14px; font-weight: 700; color: var(--ink-muted);
+  background: var(--paper); border: 1.5px dashed var(--line); border-radius: 16px;
+}
+.empty[hidden] { display: none; }
+.foot {
+  margin-top: 16px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 11.5px; font-weight: 700; color: var(--ink-muted); padding: 0 4px;
+}
+@media (max-width: 380px) {
+  .card-title { font-size: 16px; }
+  .date { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="brand">📚 우리 아이 신문</span>
+      <a class="today-btn" href="./index.html">← 오늘 신문 (제15호) 보기</a>
+    </div>
+    <h1>지난 호 모아 보기</h1>
+    <p class="hero-sub">매일 아침 새 신문이 여기에 차곡차곡 쌓여요. 읽고 싶은 호를 눌러 보세요!</p>
+  </header>
+
+  <section class="controls" aria-label="찾아보기">
+    <div class="filters" role="group" aria-label="분류 선택">
+      <button class="filter active" type="button" data-filter="전체" aria-pressed="true">전체 <span class="n">15</span></button>
+      <button class="filter" type="button" data-filter="사회·나눔" aria-pressed="false">사회·나눔 <span class="n">9</span></button>
+      <button class="filter" type="button" data-filter="자연·동네" aria-pressed="false">자연·동네 <span class="n">4</span></button>
+      <button class="filter" type="button" data-filter="시사·특집" aria-pressed="false">시사·특집 <span class="n">2</span></button>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="🔍 호수나 낱말로 찾기 (예: 15, 독수리)" aria-label="호수나 낱말로 찾기" autocomplete="off" enterkeyhint="search">
+    </div>
+  </section>
+  <p class="count" id="resultCount" aria-live="polite">전체 15개 호를 보고 있어요</p>
+
+  <main class="list" id="list">
+<article class="card" data-cat="사회·나눔" data-vol="15" data-search="제15호 15호 15 2027-01-02 토요일 치킨값 못 낸 아이에게 공짜 치킨 준 부부, 전국에서 모인 &#x27;선결제&#x27; 돈 전부 기부해요! 치킨값 못 낸 아이에게 공짜 치킨 준 부부, ‘선결제’ 돈 전부 기부 + 궁금한 말 ‘국민연금’ 사회·나눔 선결제 치킨 기부 국민연금 궁금한 말 同 한가지 동 力 힘 력">
+      <a class="card-link" href="./archive/vol15.html" aria-label="제15호 치킨값 못 낸 아이에게 공짜 치킨 준 부부, 전국에서 모인 &#x27;선결제&#x27; 돈 전부 기부해요! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제15호</span>
+          <span class="latest-badge">✨ 최신 호</span>
+          <span class="date">2027년 1월 2일 토요일</span>
+        </div>
+        <h2 class="card-title">치킨값 못 낸 아이에게 공짜 치킨 준 부부, 전국에서 모인 &#x27;선결제&#x27; 돈 전부 기부해요!</h2>
+        <p class="card-summary">치킨값 못 낸 아이에게 공짜 치킨 준 부부, ‘선결제’ 돈 전부 기부 + 궁금한 말 ‘국민연금’</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">선결제</span><span class="chip tag">치킨</span><span class="chip tag">기부</span><span class="chip curio">💬 궁금한 말 · 국민연금</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>同</b>한가지 동</span><span class="hj"><b>力</b>힘 력</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="자연·동네" data-vol="14" data-search="제14호 14호 14 2027-01-01 금요일 붉은 양의 해 첫 해돋이! 파주 곤돌라 타고 새해 맞아요 파주 임진각 곤돌라 타고 새해 첫 해돋이 + 궁금한 말 ‘수당’ 자연·동네 해돋이 곤돌라 파주 수당 궁금한 말 東 동녘 동 光 빛 광">
+      <a class="card-link" href="./archive/vol14.html" aria-label="제14호 붉은 양의 해 첫 해돋이! 파주 곤돌라 타고 새해 맞아요 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-nature">제14호</span>
+          
+          <span class="date">2027년 1월 1일 금요일</span>
+        </div>
+        <h2 class="card-title">붉은 양의 해 첫 해돋이! 파주 곤돌라 타고 새해 맞아요</h2>
+        <p class="card-summary">파주 임진각 곤돌라 타고 새해 첫 해돋이 + 궁금한 말 ‘수당’</p>
+        <div class="chips"><span class="chip cat c-nature">자연·동네</span><span class="chip tag">해돋이</span><span class="chip tag">곤돌라</span><span class="chip tag">파주</span><span class="chip curio">💬 궁금한 말 · 수당</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>東</b>동녘 동</span><span class="hj"><b>光</b>빛 광</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="13" data-search="제13호 13호 13 2026-12-31 목요일 상금 전액으로 유기견에게 따뜻한 겨울 선물했어요! 청소년이 상금 전액으로 유기견에게 겨울 선물 + 궁금한 말 ‘최저임금’ 사회·나눔 유기견 청소년 상금 기부 최저임금 궁금한 말 火 불 화 金 쇠 금">
+      <a class="card-link" href="./archive/vol13.html" aria-label="제13호 상금 전액으로 유기견에게 따뜻한 겨울 선물했어요! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제13호</span>
+          
+          <span class="date">2026년 12월 31일 목요일</span>
+        </div>
+        <h2 class="card-title">상금 전액으로 유기견에게 따뜻한 겨울 선물했어요!</h2>
+        <p class="card-summary">청소년이 상금 전액으로 유기견에게 겨울 선물 + 궁금한 말 ‘최저임금’</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">유기견</span><span class="chip tag">청소년</span><span class="chip tag">상금 기부</span><span class="chip curio">💬 궁금한 말 · 최저임금</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>火</b>불 화</span><span class="hj"><b>金</b>쇠 금</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="시사·특집" data-vol="12" data-search="제12호 12호 12 2026-12-30 수요일 끝나는 날이 온 약속, 계속 이어 갈까요? 우리 반 학급회의처럼! 수요일 특집: 끝나는 날이 온 약속(일몰법), 우리 반 학급회의처럼! 시사·특집 수요일 특집 일몰법 학급회의 人 사람 인 正 바를 정">
+      <a class="card-link" href="./archive/vol12.html" aria-label="제12호 끝나는 날이 온 약속, 계속 이어 갈까요? 우리 반 학급회의처럼! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-special">제12호</span>
+          
+          <span class="date">2026년 12월 30일 수요일</span>
+        </div>
+        <h2 class="card-title">끝나는 날이 온 약속, 계속 이어 갈까요? 우리 반 학급회의처럼!</h2>
+        <p class="card-summary">수요일 특집: 끝나는 날이 온 약속(일몰법), 우리 반 학급회의처럼!</p>
+        <div class="chips"><span class="chip cat c-special">시사·특집</span><span class="chip tag">수요일 특집</span><span class="chip tag">일몰법</span><span class="chip tag">학급회의</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>人</b>사람 인</span><span class="hj"><b>正</b>바를 정</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="자연·동네" data-vol="11" data-search="제11호 11호 11 2026-12-29 화요일 우리 동네 파주 임진강가에 &#x27;독수리식당&#x27;이 다시 문을 열었어요! 파주 임진강가에 다시 문을 연 ‘독수리식당’ + 궁금한 말 ‘환율’ 자연·동네 독수리식당 파주 철새 환율 궁금한 말 天 하늘 천 食 밥 식">
+      <a class="card-link" href="./archive/vol11.html" aria-label="제11호 우리 동네 파주 임진강가에 &#x27;독수리식당&#x27;이 다시 문을 열었어요! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-nature">제11호</span>
+          
+          <span class="date">2026년 12월 29일 화요일</span>
+        </div>
+        <h2 class="card-title">우리 동네 파주 임진강가에 &#x27;독수리식당&#x27;이 다시 문을 열었어요!</h2>
+        <p class="card-summary">파주 임진강가에 다시 문을 연 ‘독수리식당’ + 궁금한 말 ‘환율’</p>
+        <div class="chips"><span class="chip cat c-nature">자연·동네</span><span class="chip tag">독수리식당</span><span class="chip tag">파주</span><span class="chip tag">철새</span><span class="chip curio">💬 궁금한 말 · 환율</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>天</b>하늘 천</span><span class="hj"><b>食</b>밥 식</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="10" data-search="제10호 10호 10 2026-12-28 월요일 초등학교 앞 사거리에 AI &#x27;우회전알리미&#x27;가 생겼어요! 초등학교 앞 사거리에 생긴 AI ‘우회전알리미’ + 궁금한 말 ‘기준금리’ 사회·나눔 우회전알리미 AI 교통 안전 기준금리 궁금한 말 校 학교 교 車 수레 차">
+      <a class="card-link" href="./archive/vol10.html" aria-label="제10호 초등학교 앞 사거리에 AI &#x27;우회전알리미&#x27;가 생겼어요! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제10호</span>
+          
+          <span class="date">2026년 12월 28일 월요일</span>
+        </div>
+        <h2 class="card-title">초등학교 앞 사거리에 AI &#x27;우회전알리미&#x27;가 생겼어요!</h2>
+        <p class="card-summary">초등학교 앞 사거리에 생긴 AI ‘우회전알리미’ + 궁금한 말 ‘기준금리’</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">우회전알리미</span><span class="chip tag">AI</span><span class="chip tag">교통 안전</span><span class="chip curio">💬 궁금한 말 · 기준금리</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>校</b>학교 교</span><span class="hj"><b>車</b>수레 차</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="자연·동네" data-vol="9" data-search="제9호 9호 9 2026-12-27 일요일 파주에 놀러 온 북미 손님! 국내에서 처음 발견된 &#x27;작은흰기러기&#x27; 파주 공릉천에서 국내에서 처음으로 발견된 ‘작은흰기러기’ 자연·동네 작은흰기러기 파주 철새 小 작을 소 白 흰 백">
+      <a class="card-link" href="./archive/vol9.html" aria-label="제9호 파주에 놀러 온 북미 손님! 국내에서 처음 발견된 &#x27;작은흰기러기&#x27; 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-nature">제9호</span>
+          
+          <span class="date">2026년 12월 27일 일요일</span>
+        </div>
+        <h2 class="card-title">파주에 놀러 온 북미 손님! 국내에서 처음 발견된 &#x27;작은흰기러기&#x27;</h2>
+        <p class="card-summary">파주 공릉천에서 국내에서 처음으로 발견된 ‘작은흰기러기’</p>
+        <div class="chips"><span class="chip cat c-nature">자연·동네</span><span class="chip tag">작은흰기러기</span><span class="chip tag">파주</span><span class="chip tag">철새</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>小</b>작을 소</span><span class="hj"><b>白</b>흰 백</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="8" data-search="제8호 8호 8 2026-12-26 토요일 낡은 모포 4천여 장, 추운 겨울 유기동물 친구들에게 따뜻한 선물로! 낡은 모포 4천여 장이 추운 겨울 유기동물 친구들에게 따뜻한 선물로 사회·나눔 모포 유기동물 겨울 나눔 犬 개 견 安 편안 안">
+      <a class="card-link" href="./archive/vol8.html" aria-label="제8호 낡은 모포 4천여 장, 추운 겨울 유기동물 친구들에게 따뜻한 선물로! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제8호</span>
+          
+          <span class="date">2026년 12월 26일 토요일</span>
+        </div>
+        <h2 class="card-title">낡은 모포 4천여 장, 추운 겨울 유기동물 친구들에게 따뜻한 선물로!</h2>
+        <p class="card-summary">낡은 모포 4천여 장이 추운 겨울 유기동물 친구들에게 따뜻한 선물로</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">모포</span><span class="chip tag">유기동물</span><span class="chip tag">겨울 나눔</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>犬</b>개 견</span><span class="hj"><b>安</b>편안 안</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="7" data-search="제7호 7호 7 2026-12-25 금요일 안 쓰는 장난감 1,100박스, 깨끗이 고쳐서 다시 아이들 품으로! 안 쓰는 장난감 1,100박스가 깨끗이 고쳐져 다시 선물이 됐어요 사회·나눔 장난감 자원순환 다시 태어난 선물 生 날 생 再 다시 재">
+      <a class="card-link" href="./archive/vol7.html" aria-label="제7호 안 쓰는 장난감 1,100박스, 깨끗이 고쳐서 다시 아이들 품으로! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제7호</span>
+          
+          <span class="date">2026년 12월 25일 금요일</span>
+        </div>
+        <h2 class="card-title">안 쓰는 장난감 1,100박스, 깨끗이 고쳐서 다시 아이들 품으로!</h2>
+        <p class="card-summary">안 쓰는 장난감 1,100박스가 깨끗이 고쳐져 다시 선물이 됐어요</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">장난감</span><span class="chip tag">자원순환</span><span class="chip tag">다시 태어난 선물</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>生</b>날 생</span><span class="hj"><b>再</b>다시 재</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="6" data-search="제6호 6호 6 2026-12-24 목요일 병원에 문 연 특별한 크리스마스 사진관! 가족 70명이 활짝 웃었어요 병원에 문 연 특별한 크리스마스 사진관, 가족 70명이 활짝 웃었어요 사회·나눔 크리스마스 사진관 나눔 家 집 가 年 해 년">
+      <a class="card-link" href="./archive/vol6.html" aria-label="제6호 병원에 문 연 특별한 크리스마스 사진관! 가족 70명이 활짝 웃었어요 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제6호</span>
+          
+          <span class="date">2026년 12월 24일 목요일</span>
+        </div>
+        <h2 class="card-title">병원에 문 연 특별한 크리스마스 사진관! 가족 70명이 활짝 웃었어요</h2>
+        <p class="card-summary">병원에 문 연 특별한 크리스마스 사진관, 가족 70명이 활짝 웃었어요</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">크리스마스</span><span class="chip tag">사진관</span><span class="chip tag">나눔</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>家</b>집 가</span><span class="hj"><b>年</b>해 년</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="5" data-search="제5호 5호 5 2026-12-23 수요일 월급의 1%를 모았더니? 친구들을 위한 ‘마법의 교실’ 8곳이 생겼어요! 월급 1% 나눔으로 특수학급 8곳에 생긴 ‘함께 자라는 교실’ 사회·나눔 1% 나눔 특수학급 함께 자라는 교실 友 벗 우 心 마음 심">
+      <a class="card-link" href="./archive/vol5.html" aria-label="제5호 월급의 1%를 모았더니? 친구들을 위한 ‘마법의 교실’ 8곳이 생겼어요! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제5호</span>
+          
+          <span class="date">2026년 12월 23일 수요일</span>
+        </div>
+        <h2 class="card-title">월급의 1%를 모았더니? 친구들을 위한 ‘마법의 교실’ 8곳이 생겼어요!</h2>
+        <p class="card-summary">월급 1% 나눔으로 특수학급 8곳에 생긴 ‘함께 자라는 교실’</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">1% 나눔</span><span class="chip tag">특수학급</span><span class="chip tag">함께 자라는 교실</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>友</b>벗 우</span><span class="hj"><b>心</b>마음 심</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="4" data-search="제4호 4호 4 2026-12-22 화요일 1년 중 밤이 가장 긴 날 ‘동지’, 겨울 길 위엔 ‘살얼음’ 조심해요! 1년 중 밤이 가장 긴 날 ‘동지’ 날씨와 살얼음 길 안전 이야기 사회·나눔 동지 살얼음 겨울 안전 日 날 일 水 물 수">
+      <a class="card-link" href="./archive/vol4.html" aria-label="제4호 1년 중 밤이 가장 긴 날 ‘동지’, 겨울 길 위엔 ‘살얼음’ 조심해요! 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제4호</span>
+          
+          <span class="date">2026년 12월 22일 화요일</span>
+        </div>
+        <h2 class="card-title">1년 중 밤이 가장 긴 날 ‘동지’, 겨울 길 위엔 ‘살얼음’ 조심해요!</h2>
+        <p class="card-summary">1년 중 밤이 가장 긴 날 ‘동지’ 날씨와 살얼음 길 안전 이야기</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">동지</span><span class="chip tag">살얼음</span><span class="chip tag">겨울 안전</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>日</b>날 일</span><span class="hj"><b>水</b>물 수</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="사회·나눔" data-vol="3" data-search="제3호 3호 3 2026-12-21 월요일 15년 동안 다닌 어린이 치과, “원장님 보고 치과의사 꿈 키웠어요!” 15년 동안 다닌 치과 원장님을 보고 치과의사 꿈을 키운 학생의 감사 편지 사회·나눔 치과의사 꿈 감사 편지 先 먼저 선 手 손 수">
+      <a class="card-link" href="./archive/vol3.html" aria-label="제3호 15년 동안 다닌 어린이 치과, “원장님 보고 치과의사 꿈 키웠어요!” 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-society">제3호</span>
+          
+          <span class="date">2026년 12월 21일 월요일</span>
+        </div>
+        <h2 class="card-title">15년 동안 다닌 어린이 치과, “원장님 보고 치과의사 꿈 키웠어요!”</h2>
+        <p class="card-summary">15년 동안 다닌 치과 원장님을 보고 치과의사 꿈을 키운 학생의 감사 편지</p>
+        <div class="chips"><span class="chip cat c-society">사회·나눔</span><span class="chip tag">치과의사</span><span class="chip tag">꿈</span><span class="chip tag">감사 편지</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>先</b>먼저 선</span><span class="hj"><b>手</b>손 수</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="자연·동네" data-vol="2" data-search="제2호 2호 2 2026-12-20 일요일 겨울마다 전깃줄에 까맣게 모이던 ‘떼까마귀’, 올해는 왜 줄었을까? 전깃줄에 까맣게 모이던 떼까마귀가 올해 줄어든 까닭과 새들의 쉼터 자연·동네 떼까마귀 전깃줄 새들의 쉼터 冬 겨울 동 林 수풀 림">
+      <a class="card-link" href="./archive/vol2.html" aria-label="제2호 겨울마다 전깃줄에 까맣게 모이던 ‘떼까마귀’, 올해는 왜 줄었을까? 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-nature">제2호</span>
+          
+          <span class="date">2026년 12월 20일 일요일</span>
+        </div>
+        <h2 class="card-title">겨울마다 전깃줄에 까맣게 모이던 ‘떼까마귀’, 올해는 왜 줄었을까?</h2>
+        <p class="card-summary">전깃줄에 까맣게 모이던 떼까마귀가 올해 줄어든 까닭과 새들의 쉼터</p>
+        <div class="chips"><span class="chip cat c-nature">자연·동네</span><span class="chip tag">떼까마귀</span><span class="chip tag">전깃줄</span><span class="chip tag">새들의 쉼터</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>冬</b>겨울 동</span><span class="hj"><b>林</b>수풀 림</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+    <article class="card" data-cat="시사·특집" data-vol="1" data-search="제1호 1호 1 2026-12-19 토요일 대학생 형·누나들이 다 같이 모였대요! ‘학생총회’가 뭘까? 대학생 형·누나들이 한자리에 모여 자기 생각을 말한 ‘학생총회’ 이야기 시사·특집 학생총회 시국선언 민주주의 民 백성 민 合 합할 합">
+      <a class="card-link" href="./archive/vol1.html" aria-label="제1호 대학생 형·누나들이 다 같이 모였대요! ‘학생총회’가 뭘까? 읽기">
+        <div class="card-head">
+          <span class="vol-badge c-special">제1호</span>
+          
+          <span class="date">2026년 12월 19일 토요일</span>
+        </div>
+        <h2 class="card-title">대학생 형·누나들이 다 같이 모였대요! ‘학생총회’가 뭘까?</h2>
+        <p class="card-summary">대학생 형·누나들이 한자리에 모여 자기 생각을 말한 ‘학생총회’ 이야기</p>
+        <div class="chips"><span class="chip cat c-special">시사·특집</span><span class="chip tag">학생총회</span><span class="chip tag">시국선언</span><span class="chip tag">민주주의</span></div>
+        <div class="card-foot">
+          <div class="hanja" aria-label="오늘의 한자"><span class="hj"><b>民</b>백성 민</span><span class="hj"><b>合</b>합할 합</span></div>
+          <span class="read-more">읽어 보기 →</span>
+        </div>
+      </a>
+    </article>
+  </main>
+  <div class="empty" id="empty" hidden>🔎 찾는 호가 없어요. 다른 낱말로 찾아볼까요?</div>
+
+  <footer class="foot">
+    <span>우리 아이 신문 · 지난 호 보관함</span>
+    <span>제1호 ~ 제15호 · 모두 15호</span>
+  </footer>
+</div>
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var search = document.getElementById('search');
+  var countEl = document.getElementById('resultCount');
+  var emptyEl = document.getElementById('empty');
+  var activeCat = '전체';
+  var total = cards.length;
+
+  function norm(s) {
+    return (s || '').toLowerCase().replace(/\s+/g, '');
+  }
+  function apply() {
+    var raw = search.value.trim();
+    var q = norm(raw);
+    var numMatch = q.match(/^제?(\d+)호?$/);
+    var shown = 0;
+    cards.forEach(function (c) {
+      var catOk = activeCat === '전체' || c.getAttribute('data-cat') === activeCat;
+      var textOk;
+      if (numMatch) {
+        textOk = c.getAttribute('data-vol') === numMatch[1];
+      } else {
+        textOk = !q || norm(c.getAttribute('data-search')).indexOf(q) !== -1;
+      }
+      var vis = catOk && textOk;
+      if (vis) { c.removeAttribute('hidden'); shown++; } else { c.setAttribute('hidden', ''); }
+    });
+    countEl.textContent = (activeCat === '전체' ? '전체 ' : activeCat + ' ') + total + '개 호 중 ' + shown + '개를 보고 있어요';
+    if (shown === 0) { emptyEl.removeAttribute('hidden'); } else { emptyEl.setAttribute('hidden', ''); }
+  }
+  filters.forEach(function (b) {
+    b.addEventListener('click', function () {
+      activeCat = b.getAttribute('data-filter');
+      filters.forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+  apply();
+})();
+</script>
+</body>
+</html>
